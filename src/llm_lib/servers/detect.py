@@ -5,8 +5,9 @@ load and unload) without asking the user.
     provider = await adetect_server("http://192.168.86.244:1222/v1", api_key="...")   # "colibri"
     llm = LLM(Settings(provider=provider, base_url=..., ...))
 
-colibri says `owned_by: "colibri"` on its model; LM Studio says `owned_by: "organization_owner"`.
-Anything else (or no answer) is "openai-compatible", the generic preset.
+colibri says `owned_by: "colibri"` on its model; LM Studio says `owned_by: "organization_owner"`;
+llama.cpp's llama-server says `owned_by: "llamacpp"`. Anything else (or no answer) is
+"openai-compatible", the generic preset.
 """
 
 from __future__ import annotations
@@ -18,7 +19,7 @@ import httpx2
 
 GENERIC = "openai-compatible"
 DETECT_TIMEOUT_S = 10.0
-_OWNERS = {"colibri": "colibri", "organization_owner": "lmstudio"}
+_OWNERS = {"colibri": "colibri", "organization_owner": "lmstudio", "llamacpp": "llamacpp"}
 
 
 def models_url(base_url: str) -> str:
@@ -48,7 +49,7 @@ def _kind_of(resp: httpx2.Response) -> str:
 
 
 def detect_server(base_url: str, *, api_key: str | None = None, transport: httpx2.BaseTransport | None = None) -> str:
-    """The provider name: "colibri", "lmstudio" or "openai-compatible" (also when there's no answer)."""
+    """The provider name: "colibri", "lmstudio", "llamacpp" or "openai-compatible" (also when there's no answer)."""
     try:
         with httpx2.Client(timeout=DETECT_TIMEOUT_S, transport=transport) as http:
             return _kind_of(http.get(models_url(base_url), headers=_headers(api_key)))

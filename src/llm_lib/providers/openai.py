@@ -89,6 +89,10 @@ def reasoning_fields(settings: Settings) -> dict[str, Any]:
                 out["reasoning_effort"] = "none"  # colibri: any other effort turns reasoning back on
         elif param == "chat_template_kwargs":
             out["chat_template_kwargs"] = {"enable_thinking": thinking}
+            if not thinking:
+                # llama.cpp hands reasoning_effort to the template too; Qwen4's raises on
+                # enable_thinking=false with any effort ("Conflicting thinking settings") -- HTTP 500
+                out.pop("reasoning_effort", None)
     return out
 
 

@@ -220,7 +220,11 @@ async with AsyncLMStudio(url) as lms:
     await lms.models(); await lms.loaded_context("qwen"); await lms.load("qwen", 65536, parallel=2); await lms.unload_all()
 
 from llm_lib.servers.detect import adetect_server, detect_server
-provider = await adetect_server(url, api_key=key)   # "colibri", "lmstudio" or "openai-compatible", from /v1/models
+provider = await adetect_server(url, api_key=key)   # "colibri", "lmstudio", "llamacpp" or "openai-compatible", from /v1/models
+
+from llm_lib.servers.llamacpp import AsyncLlamaCpp   # llama-server: its one model, always loaded
+async with AsyncLlamaCpp(url) as server:
+    await server.models(); await server.loaded_context("qwen4-35b-a3b")   # context = its -c, parallel = its -np
 
 from llm_lib.servers.capacity import effective_parallel
 workers, why = effective_parallel(4, settings, window=16384)   # LM Studio parallel, llama.cpp / colibri slots, ...
@@ -239,7 +243,7 @@ src/llm_lib/
   reasoning.py     ThinkFilter, strip_reasoning      jsonutil.py   extract_json, has_json
   failover.py      FailoverLLM                         retry.py      is_retryable, interruptible_sleep
   providers/       openai (SSE), ollama (NDJSON), anthropic (SDK), mock -- wire formats, no I/O
-  servers/         lmstudio, colibri, capacity -- talking to the servers themselves
+  servers/         lmstudio, llamacpp, colibri, detect, capacity -- talking to the servers themselves
 tests/             one file per provider/server, against mocked wire formats
 tools/build/       the `uv run build` command (dev only)
 ```
